@@ -15,27 +15,36 @@ import (
 	"github.com/ulisesmonge/MGCalc/backend/internal/httpapi"
 )
 
-const shutdownTimeout = 10 * time.Second
+const (
+	defaultAddr     = "localhost:8080"
+	shutdownTimeout = 10 * time.Second
+)
 
 func main() {
-	if err := run(); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	err := run(ctx)
+	stop()
+	if err != nil {
 		slog.Error("server stopped", "error", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
-	server := &http.Server{
-		Addr:              cmp.Or(os.Getenv("ADDR"), "localhost:8080"),
+// newServer builds the server. ADDR overrides the default local address.
+func newServer() *http.Server {
+	return &http.Server{
+		Addr:              cmp.Or(os.Getenv("ADDR"), defaultAddr),
 		Handler:           httpapi.NewRouter(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
+}
+
+// run serves requests until ctx is cancelled, then shuts down gracefully.
+func run(ctx context.Context) error {
+	server := newServer()
 
 	serverErr := make(chan error, 1)
 	go func() { serverErr <- server.ListenAndServe() }()

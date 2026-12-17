@@ -61,3 +61,22 @@ Ahora vamos con el readme y el reporte de cobertura, son los 2 obligatorios rest
 ```text
 Ya cerré esa terminal. Para el readme. NVDA se mueve correctamente con tab por los controles. Enter ejecuta el cálculo y lo anuncia correctamente, ej. 10 divided by 5 equals 2. En el caso de dividir entre 0 anuncia que no se puede y mueve el foco al segundo cuadro de manera correcta, y el error general también se anuncia con el backend apagado.
 ```
+
+## 7. Cierre: cobertura y pruebas del servidor
+
+La ruta personal del punto 2 se omite aquí a propósito.
+
+```text
+Vamos a cerrar. Tres cosas:
+
+1. El reporte de cobertura no reproduce: el total del backend dice 78.8% y da 72.1%, y httpapi dice 95.6% y da 95.8%. Corre los comandos exactos que documentaste, pega la salida real y corrige los números. Si el total no lo puedes reproducir, quita esa fila.
+2. En docs/coverage-report.md línea 70 aparece mi ruta personal [ruta omitida]. Quítala.
+3. Agrega pruebas a cmd/server: extrae la construcción del servidor a una función que devuelva *http.Server y prueba ADDR, los timeouts y un smoke test con httptest. Sube el total real del backend.
+
+Después corre todo otra vez, actualiza el reporte con los números nuevos, haz commit y push
+```
+
+### Cambios respecto a lo pedido
+
+- **Cobertura anterior:** los comandos documentados volvieron a dar 78.8% y 95.6% en este equipo. No se pudo reproducir 72.1% ni 95.8%.
+- **Pruebas adicionales:** `run` recibe ahora un contexto, para probar también el arranque, el apagado y un puerto ocupado. Con solo las pruebas pedidas, `cmd/server` quedaba en 5.0%.

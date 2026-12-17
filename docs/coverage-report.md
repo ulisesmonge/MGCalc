@@ -1,15 +1,18 @@
 # Coverage report
 
-Unedited output of both test suites, run on 2026-12-17 on Windows 10 with Go 1.27.5
-and Node.js 26.15.0. The code is the one in commit `fd3a018`.
+Output of both test suites, run on 2026-12-17 on Windows 10 with Go 1.27.5 and
+Node.js 26.15.0. The only edit is the local path of the repository, replaced with
+`<repository>`.
 
-| Layer | Result | Coverage |
-|---|---|---|
-| Backend: `internal/calculator` | Pass | 100.0% of statements |
-| Backend: `internal/httpapi` | Pass | 95.6% of statements |
-| Backend: `cmd/server` | No tests | 0.0% of statements |
-| Backend: total | Pass | 78.8% of statements |
-| Frontend | 72 tests pass | 100% of statements, functions and lines, 96.96% of branches |
+| Layer | Coverage |
+|---|---|
+| Backend: `cmd/server` | 61.9% of statements |
+| Backend: `internal/calculator` | 100.0% of statements |
+| Backend: `internal/httpapi` | 95.6% of statements |
+| Backend: total | 89.6% of statements |
+| Frontend (72 tests) | 100% of statements, functions and lines, 96.96% of branches |
+
+All tests pass.
 
 ## Backend
 
@@ -18,9 +21,9 @@ go -C backend test ./... -count=1 -cover
 ```
 
 ```text
-	github.com/ulisesmonge/MGCalc/backend/cmd/server		coverage: 0.0% of statements
-ok  	github.com/ulisesmonge/MGCalc/backend/internal/calculator	0.661s	coverage: 100.0% of statements
-ok  	github.com/ulisesmonge/MGCalc/backend/internal/httpapi	0.863s	coverage: 95.6% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/cmd/server	1.257s	coverage: 61.9% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/internal/calculator	0.528s	coverage: 100.0% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/internal/httpapi	0.855s	coverage: 95.6% of statements
 ```
 
 Coverage by function, and the total:
@@ -31,8 +34,9 @@ go -C backend tool cover "-func=coverage.out"
 ```
 
 ```text
-github.com/ulisesmonge/MGCalc/backend/cmd/server/main.go:20:			main			0.0%
-github.com/ulisesmonge/MGCalc/backend/cmd/server/main.go:27:			run			0.0%
+github.com/ulisesmonge/MGCalc/backend/cmd/server/main.go:23:			main			0.0%
+github.com/ulisesmonge/MGCalc/backend/cmd/server/main.go:34:			newServer		100.0%
+github.com/ulisesmonge/MGCalc/backend/cmd/server/main.go:46:			run			85.7%
 github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:17:	Valid			100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:27:	Calculate		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/errors.go:65:		invalidOperand		100.0%
@@ -45,13 +49,13 @@ github.com/ulisesmonge/MGCalc/backend/internal/httpapi/handler.go:109:		writeErr
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/handler.go:113:		writeJSON		75.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/router.go:10:		NewRouter		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/router.go:26:		recoverPanics		100.0%
-total:										(statements)		78.8%
+total:										(statements)		89.6%
 ```
 
 ### What is not covered
 
-- `cmd/server` only starts and stops the server. It was started by hand and answered
-  real requests, but it has no automated tests. This lowers the backend total.
+- In `cmd/server`, `main` itself, which connects the operating system signals and
+  the exit code, and the failure paths of the shutdown.
 - In `internal/httpapi`, the uncovered lines handle a connection that fails while
   reading or writing, and an unknown operation reported by the calculator, which
   request validation rejects earlier.
@@ -67,24 +71,24 @@ npm --prefix frontend run coverage
 > vitest run --coverage
 
 
- RUN  v5.1.2 C:/Users/ulise/Documents/MGCalc/frontend
+ RUN  v5.1.2 <repository>/frontend
       Coverage enabled with v8
 
- ✓ src/features/calculator/parseNumber.test.ts (26 tests) 12ms
- ✓ src/features/calculator/formatNumber.test.ts (9 tests) 6ms
- ✓ src/api/calculatorApi.test.ts (12 tests) 19ms
- ✓ src/App.test.tsx (25 tests) 6126ms
+ ✓ src/features/calculator/formatNumber.test.ts (9 tests) 8ms
+ ✓ src/features/calculator/parseNumber.test.ts (26 tests) 14ms
+ ✓ src/api/calculatorApi.test.ts (12 tests) 20ms
+ ✓ src/App.test.tsx (25 tests) 5925ms
    ✓ calculating (6)
-     ✓ sends add and shows the result 381ms
+     ✓ sends add and shows the result 351ms
    ✓ field errors (6)
-     ✓ leaves and returns to the field each time Enter is pressed inside it 379ms
-   ✓ consecutive outcomes (3)
-     ✓ replaces a result with an error and back 306ms
+     ✓ leaves and returns to the field each time Enter is pressed inside it 401ms
+   ✓ accessibility (6)
+     ✓ has no axe violations in the result state 335ms
 
  Test Files  4 passed (4)
       Tests  72 passed (72)
-   Start at  12:04:53
-   Duration  8.72s (tests 44%, environment 39%, setup 11%, transform 2%, import 2%, worker 1%)
+   Start at  12:27:52
+   Duration  8.80s (environment 43%, tests 40%, setup 11%, import 2%, transform 2%, worker 1%)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
