@@ -12,7 +12,13 @@ Node.js 26.15.0. The only edit is the local path of the repository, replaced wit
 | Backend: total | 89.6% of statements |
 | Frontend (72 tests) | 100% of statements, functions and lines, 96.96% of branches |
 
-All tests pass.
+All tests pass. These are the versions and the exact commands that produced the table:
+
+| Figures | Version | Command, from the root of the repository |
+|---|---|---|
+| Backend, by package | `go version go1.27.5 windows/amd64` | `go -C backend test ./... -count=1 -cover` |
+| Backend, total | `go version go1.27.5 windows/amd64` | `go -C backend test ./... -count=1 "-coverprofile=coverage.out"`<br>`go -C backend tool cover "-func=coverage.out"` |
+| Frontend | Node.js `v26.15.0` | `npm --prefix frontend run coverage` |
 
 ## Backend
 

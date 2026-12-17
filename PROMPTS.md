@@ -80,3 +80,9 @@ Después corre todo otra vez, actualiza el reporte con los números nuevos, haz 
 
 - **Cobertura anterior:** los comandos documentados volvieron a dar 78.8% y 95.6% en este equipo. No se pudo reproducir 72.1% ni 95.8%.
 - **Pruebas adicionales:** `run` recibe ahora un contexto, para probar también el arranque, el apagado y un puerto ocupado. Con solo las pruebas pedidas, `cmd/server` quedaba en 5.0%.
+
+## 8. Versión y comandos en el reporte
+
+```text
+Muy bien. Junto a la tabla pon la versión de Go y el el comando exacto con el que se generó. La ruta personal puedes dejarla ahí.
+```
