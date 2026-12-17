@@ -164,13 +164,25 @@ describe('operations with their own fields', () => {
     expect(alert()).toBeEmptyDOMElement()
   })
 
-  it('announces an undefined power as a general error', async () => {
-    respondWith({ error: { code: 'UNDEFINED_RESULT' } }, 422)
+  it('moves focus to the exponent when zero is raised to a negative power', async () => {
+    respondWith(divisionByZero, 422)
     const user = await fill('0', '-1')
     await user.selectOptions(operation(), 'power')
     await user.click(calculateButton())
 
-    expect(await within(alert()).findByText(/no real result/)).toBeInTheDocument()
+    const exponent = screen.getByRole('textbox', { name: 'Exponent' })
+    await waitFor(() => expect(exponent).toHaveFocus())
+    expect(exponent).toHaveAccessibleDescription(/cannot divide by zero/i)
+    expect(alert()).toBeEmptyDOMElement()
+  })
+
+  it('announces an undefined power as a general error', async () => {
+    respondWith({ error: { code: 'UNDEFINED_RESULT' } }, 422)
+    const user = await fill('-8', '0.5')
+    await user.selectOptions(operation(), 'power')
+    await user.click(calculateButton())
+
+    expect(await within(alert()).findByText(/fractional exponent is not supported/)).toBeInTheDocument()
     expect(calculateButton()).toHaveFocus()
   })
 

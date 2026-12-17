@@ -14,7 +14,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   DIVISION_BY_ZERO: 'Cannot divide by zero. Enter a different number.',
   NEGATIVE_SQUARE_ROOT:
     'Cannot take the square root of a negative number. Enter zero or a positive number.',
-  UNDEFINED_RESULT: 'This calculation has no real result. Try different numbers.',
+  UNDEFINED_RESULT:
+    'A negative base with a fractional exponent is not supported. Try different numbers.',
   INVALID_OPERAND: 'Enter a valid number.',
   RESULT_OUT_OF_RANGE: 'The result is too large to show. Try different numbers.',
   NETWORK_ERROR: 'Cannot reach the calculator service. Check your connection and try again.',

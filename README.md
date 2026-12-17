@@ -112,7 +112,7 @@ curl -i http://localhost:8080/api/v1/calculate \
 {"result":3}
 ```
 
-**Power without a real result**
+**Power that is not supported**
 
 ```sh
 curl -i http://localhost:8080/api/v1/calculate \
@@ -123,7 +123,7 @@ curl -i http://localhost:8080/api/v1/calculate \
 `422 Unprocessable Entity`
 
 ```json
-{"error":{"code":"UNDEFINED_RESULT","message":"The operation has no real result for these operands."}}
+{"error":{"code":"UNDEFINED_RESULT","message":"A negative base with a fractional exponent is not supported."}}
 ```
 
 **Division by zero**
@@ -169,9 +169,9 @@ part of the request caused the error.
 | 405 | `METHOD_NOT_ALLOWED` | Any method other than `POST` |
 | 413 | `BODY_TOO_LARGE` | Body larger than 1 KB |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Content type other than JSON |
-| 422 | `DIVISION_BY_ZERO` | The divisor is zero |
+| 422 | `DIVISION_BY_ZERO` | The divisor is zero, or zero is raised to a negative power |
 | 422 | `NEGATIVE_SQUARE_ROOT` | Square root of a negative number |
-| 422 | `UNDEFINED_RESULT` | No real result: zero to a negative power, or a negative base with a fractional exponent |
+| 422 | `UNDEFINED_RESULT` | A negative base with a fractional exponent. This is a limitation of the implementation, not a rule of mathematics: Go's `math.Pow` returns `NaN` here, even when a real result exists, such as the cube root of -8, which is -2 |
 | 422 | `RESULT_OUT_OF_RANGE` | The result is too large for a 64-bit float |
 | 500 | `INTERNAL_ERROR` | Unexpected failure |
 
@@ -233,22 +233,23 @@ Accessibility was a requirement added to the original assignment.
 - **Field errors**, such as an invalid number, a zero divisor or a negative square
   root, move focus to the field, which is linked to its message with `aria-describedby`. They do not use
   `role="alert"`, which could read the message twice.
-- **General errors**, such as a network failure or an undefined power, use
+- **General errors**, such as a network failure or an unsupported power, use
   `role="alert"` and leave focus where it is.
 - **Enter inside an invalid field:** focus is already there, so moving it would do
   nothing. The app takes focus away and returns it 50 ms later so the error can be read.
 
 ### What was tested
 
-- **Screen reader:** the app was tested manually with NVDA, successfully, with
-  the four basic operations:
+- **Screen reader:** the app was tested manually with NVDA, successfully:
   - Tab moves through the controls correctly.
   - Enter runs the calculation and NVDA announces the result, for example
     "10 divided by 5 equals 2".
   - Dividing by zero announces the error and moves focus to the second number.
   - With the backend stopped, the general error is announced.
-  - Power, square root and percentage were added later and have not been tested with
-    NVDA yet.
+  - Changing the operation shows and hides the fields as expected, including power,
+    square root and percentage.
+  - The square root of -1 announces that negative numbers are not allowed.
+  - In a power, negative numbers are read as negative.
 - **Automated tests:** landmarks, labels, keyboard-only use, focus movement, error
   descriptions, fields that change with the operation, repeated announcements and double
   submission. axe reports no violations in the initial, result, field error and general error states.

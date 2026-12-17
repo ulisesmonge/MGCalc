@@ -55,7 +55,7 @@ var (
 	}
 	errUndefinedResult = &apiError{
 		status: http.StatusUnprocessableEntity, Code: "UNDEFINED_RESULT",
-		Message: "The operation has no real result for these operands.",
+		Message: "A negative base with a fractional exponent is not supported.",
 	}
 	errResultOutOfRange = &apiError{
 		status: http.StatusUnprocessableEntity, Code: "RESULT_OUT_OF_RANGE",

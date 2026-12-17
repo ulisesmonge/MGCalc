@@ -70,10 +70,14 @@ func calculateBinary(op Operation, a, b float64) (float64, error) {
 		}
 		result = a / b
 	case Power:
+		if a == 0 && b < 0 {
+			// 0^-n is 1 / 0^n.
+			return 0, ErrDivisionByZero
+		}
 		result = math.Pow(a, b)
-		// Zero to a negative power divides by zero, and a negative base with a
-		// fractional exponent has no real result.
-		if (a == 0 && b < 0) || math.IsNaN(result) {
+		// math.Pow returns NaN for a negative base with a fractional exponent,
+		// even for odd roots, such as the cube root of -8, which are real.
+		if math.IsNaN(result) {
 			return 0, ErrUndefinedResult
 		}
 	case Percentage:

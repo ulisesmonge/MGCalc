@@ -130,7 +130,7 @@ func TestCalculateEndpointRejectsInvalidRequests(t *testing.T) {
 		{"division by zero", `{"operation":"divide","operands":[5,0]}`, 422, "DIVISION_BY_ZERO", "operands[1]"},
 		{"zero divided by zero", `{"operation":"divide","operands":[0,0]}`, 422, "DIVISION_BY_ZERO", "operands[1]"},
 		{"negative square root", `{"operation":"sqrt","operands":[-1]}`, 422, "NEGATIVE_SQUARE_ROOT", "operands[0]"},
-		{"zero to a negative power", `{"operation":"power","operands":[0,-1]}`, 422, "UNDEFINED_RESULT", ""},
+		{"zero to a negative power", `{"operation":"power","operands":[0,-1]}`, 422, "DIVISION_BY_ZERO", "operands[1]"},
 		{"negative base, fractional exponent", `{"operation":"power","operands":[-8,0.5]}`, 422, "UNDEFINED_RESULT", ""},
 		{"power overflow", `{"operation":"power","operands":[10,309]}`, 422, "RESULT_OUT_OF_RANGE", ""},
 		{"percentage overflow", `{"operation":"percentage","operands":[1e308,1e308]}`, 422, "RESULT_OUT_OF_RANGE", ""},

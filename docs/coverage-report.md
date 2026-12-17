@@ -9,8 +9,8 @@ Node.js 26.15.0. The only edit is the local path of the repository, replaced wit
 | Backend: `cmd/server` | 61.9% of statements |
 | Backend: `internal/calculator` | 100.0% of statements |
 | Backend: `internal/httpapi` | 96.1% of statements |
-| Backend: total | 91.7% of statements |
-| Frontend (85 tests) | 100% of statements, functions and lines, 97.14% of branches |
+| Backend: total | 91.8% of statements |
+| Frontend (86 tests) | 100% of statements, functions and lines, 97.14% of branches |
 
 All tests pass. These are the versions and the exact commands that produced the table:
 
@@ -27,9 +27,9 @@ go -C backend test ./... -count=1 -cover
 ```
 
 ```text
-ok  	github.com/ulisesmonge/MGCalc/backend/cmd/server	1.167s	coverage: 61.9% of statements
-ok  	github.com/ulisesmonge/MGCalc/backend/internal/calculator	0.440s	coverage: 100.0% of statements
-ok  	github.com/ulisesmonge/MGCalc/backend/internal/httpapi	0.779s	coverage: 96.1% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/cmd/server	1.162s	coverage: 61.9% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/internal/calculator	0.472s	coverage: 100.0% of statements
+ok  	github.com/ulisesmonge/MGCalc/backend/internal/httpapi	0.830s	coverage: 96.1% of statements
 ```
 
 Coverage by function, and the total:
@@ -48,7 +48,7 @@ github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:25:	Oper
 github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:37:	Calculate		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:50:	squareRoot		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:57:	calculateBinary		100.0%
-github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:90:	finite			100.0%
+github.com/ulisesmonge/MGCalc/backend/internal/calculator/calculator.go:94:	finite			100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/errors.go:70:		invalidOperandCount	100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/errors.go:81:		invalidOperand		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/errors.go:88:		fromCalculatorError	85.7%
@@ -60,7 +60,7 @@ github.com/ulisesmonge/MGCalc/backend/internal/httpapi/handler.go:108:		writeErr
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/handler.go:112:		writeJSON		75.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/router.go:10:		NewRouter		100.0%
 github.com/ulisesmonge/MGCalc/backend/internal/httpapi/router.go:26:		recoverPanics		100.0%
-total:										(statements)		91.7%
+total:										(statements)		91.8%
 ```
 
 ### What is not covered
@@ -85,26 +85,24 @@ npm --prefix frontend run coverage
  RUN  v5.1.2 <repository>/frontend
       Coverage enabled with v8
 
- ✓ src/features/calculator/formatNumber.test.ts (9 tests) 7ms
- ✓ src/features/calculator/parseNumber.test.ts (26 tests) 11ms
- ✓ src/api/calculatorApi.test.ts (12 tests) 20ms
- ✓ src/App.test.tsx (38 tests) 8962ms
+ ✓ src/features/calculator/formatNumber.test.ts (9 tests) 11ms
+ ✓ src/api/calculatorApi.test.ts (12 tests) 23ms
+ ✓ src/features/calculator/parseNumber.test.ts (26 tests) 13ms
+ ✓ src/App.test.tsx (39 tests) 8925ms
    ✓ calculating (6)
-     ✓ sends add and shows the result 335ms
-     ✓ sends one request when submitted twice, and keeps focus while loading 323ms
-   ✓ operations with their own fields (13)
-     ✓ ignores the hidden value in a square root and restores it afterwards 391ms
-     ✓ discards an answer that arrives after the operation changed 433ms
+     ✓ sends add and shows the result 402ms
+   ✓ operations with their own fields (14)
+     ✓ ignores the hidden value in a square root and restores it afterwards 373ms
+     ✓ discards an answer that arrives after the operation changed 420ms
    ✓ field errors (6)
-     ✓ leaves and returns to the field each time Enter is pressed inside it 399ms
-     ✓ clears a division by zero when the operation changes 302ms
+     ✓ leaves and returns to the field each time Enter is pressed inside it 390ms
    ✓ consecutive outcomes (3)
-     ✓ replaces a result with an error and back 333ms
+     ✓ replaces a result with an error and back 300ms
 
  Test Files  4 passed (4)
-      Tests  85 passed (85)
-   Start at  12:40:50
-   Duration  11.60s (tests 53%, environment 34%, setup 9%, import 2%, transform 1%, worker 1%)
+      Tests  86 passed (86)
+   Start at  12:53:38
+   Duration  17.40s (environment 69%, tests 23%, setup 6%, import 1%, worker 1%)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
@@ -122,7 +120,7 @@ All files          |     100 |    97.14 |     100 |     100 |
   formatNumber.ts  |     100 |      100 |     100 |     100 |                   
   operations.ts    |     100 |      100 |     100 |     100 |                   
   parseNumber.ts   |     100 |      100 |     100 |     100 |                   
-  useCalculator.ts |     100 |    95.45 |     100 |     100 | 83                
+  useCalculator.ts |     100 |    95.45 |     100 |     100 | 84                
 -------------------|---------|----------|---------|---------|-------------------
 ```
 

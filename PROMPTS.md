@@ -118,3 +118,37 @@ No toques nada de lo que ya funciona. Actualiza README y el reporte de cobertura
 - **Segundo valor:** se oculta con la raíz cuadrada, no se valida y reaparece al volver a otra operación.
 - **Cambio de operación con un cálculo pendiente:** la respuesta se descarta, porque podría señalar un campo que ya no existe. También se aplica a las cuatro operaciones anteriores.
 - **Base negativa:** se muestra entre paréntesis, `(-2) ^ 2 = 4`.
+
+## 12. Prueba con NVDA de las operaciones nuevas
+
+```text
+Ya le hice push. Ya lo probé con NVDA, y los campos aparecen y desaparecen como deberían al cambiar la operación.
+```
+
+## 13. Más detalle de la prueba con NVDA
+
+```text
+Sí, el de -1 si lo lee, que no se puede con números negativos, lo cual es esperaba. En los exponentes si dice del negativo como tal
+```
+
+## 14. Corrección de los errores de potencia
+
+```text
+Corrige dos cosas, sin tocar nada más.
+
+1. En el README, donde dice que una base negativa con exponente fraccionario no tiene resultado real, eso no es una regla matemática: la raíz cúbica de -8 sí es -2. La limitación es de math.Pow, que devuelve NaN. Reescríbelo como limitación de la implementación.
+
+2. 0^-1 devuelve UNDEFINED_RESULT, pero matemáticamente es 1/0, o sea una división entre cero. Cámbialo a DIVISION_BY_ZERO para que sea consistente con el resto de la API, actualiza las pruebas y el reporte de cobertura.
+```
+
+## 15. Mensajes de UNDEFINED_RESULT
+
+```text
+Sí, puedes ajustarlos
+```
+
+## 16. Commit y push
+
+```text
+Commitea todo y hazle push
+```
