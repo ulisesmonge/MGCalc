@@ -34,3 +34,18 @@ Escribe el backend con las 4 operaciones obligatorias y sus pruebas. Sin potenci
 - **Valores de `field` que el diseño no detallaba:** `operation` si falla la operación, y `operands` si falla la lista completa.
 - **`operands` que no es una lista:** devuelve `INVALID_OPERAND`.
 - **Dirección del servidor:** se configura con `ADDR` y por defecto es `localhost:8080`, accesible solo desde el propio equipo. Docker necesitará `ADDR=:8080`.
+
+## 4. Frontend
+
+```text
+Sí, el frontend
+```
+
+### Cambios respecto al diseño
+
+- **Operaciones:** solo las cuatro que ya ofrece el backend, siempre con dos campos.
+- **Enter dentro de un campo inválido:** el foco sale del campo y vuelve a los 50 ms, para que el lector pueda leer el error sin usar `role="alert"`.
+- **Números negativos:** la frase para lectores de pantalla dice "negative 5", porque muchos lectores omiten el guion.
+- **Resultado:** la operación se muestra con los números tal como se escribieron. Solo se redondea el resultado.
+- **Errores del cliente:** `NETWORK_ERROR`, `TIMEOUT` (10 s) e `INVALID_RESPONSE` se muestran como errores generales.
+- **Pruebas de accesibilidad:** usan `axe-core` directamente. El contraste se revisó en un navegador real, porque jsdom no puede medirlo.

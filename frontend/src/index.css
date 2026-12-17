@@ -1,0 +1,149 @@
+:root {
+  --text: #1c2430;
+  --muted: #566173;
+  --surface: #ffffff;
+  --background: #f1f4f8;
+  --border: #768295;
+  --accent: #1d4ed8;
+  --accent-dark: #1e3a8a;
+  --error: #b42318;
+
+  color: var(--text);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.calculator {
+  padding: 1.25rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 4px rgb(28 36 48 / 15%);
+}
+
+form,
+.operands {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  min-width: 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input,
+select,
+button {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+input,
+select {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--error);
+}
+
+button {
+  color: #ffffff;
+  background: var(--accent);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-dark);
+}
+
+button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-error,
+.general-error {
+  margin: 0.25rem 0 0;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.outcome {
+  min-height: 6rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d5dbe4;
+}
+
+.result {
+  position: relative;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 30rem) {
+  .operands {
+    grid-template-columns: 1fr 1fr;
+  }
+}
