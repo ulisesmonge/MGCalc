@@ -98,3 +98,23 @@ OK, commitea y push. Luego toma una captura de un cálculo hecho en la app y agr
 ```text
 Sí, súbela
 ```
+
+## 11. Operaciones opcionales
+
+```text
+Agrega las tres operaciones opcionales: potencia, raíz cuadrada y porcentaje, respetando el contrato ya diseñado (power con base y exponente, sqrt con un operando, percentage como a % de b).
+
+Primero el backend: la matemática, los códigos de error que ya estaban definidos (NEGATIVE_SQUARE_ROOT, UNDEFINED_RESULT, RESULT_OUT_OF_RANGE) y sus pruebas, con los casos borde que ya habías listado: 0^0=1, 0^-1, (-8)^0.5, raíz de -1, y desbordamiento. Commit cuando pasen.
+
+Después el frontend: el número de campos y las etiquetas cambian según la operación, sin perder el foco ni dejar campos huérfanos. Pruebas y commit aparte.
+
+No toques nada de lo que ya funciona. Actualiza README y el reporte de cobertura con los números nuevos.
+```
+
+### Decisiones no detalladas en el diseño
+
+- **Prueba retirada:** la que exigía que `power` devolviera `INVALID_OPERATION`, porque ahora es válida. Las demás pruebas existentes siguen sin cambios.
+- **Porcentaje:** si el producto intermedio desborda pero el resultado cabe, se calcula igualmente.
+- **Segundo valor:** se oculta con la raíz cuadrada, no se valida y reaparece al volver a otra operación.
+- **Cambio de operación con un cálculo pendiente:** la respuesta se descarta, porque podría señalar un campo que ya no existe. También se aplica a las cuatro operaciones anteriores.
+- **Base negativa:** se muestra entre paréntesis, `(-2) ^ 2 = 4`.

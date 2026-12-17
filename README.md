@@ -1,13 +1,12 @@
 # MGCalc
 
 A full-stack calculator: a React and TypeScript frontend that uses a Go REST API
-to add, subtract, multiply and divide. It is designed to work with a keyboard and
-a screen reader.
+to add, subtract, multiply, divide, raise to a power, and find square roots and
+percentages. It is designed to work with a keyboard and a screen reader.
 
 ![The calculator after dividing 10 by 4. The form shows Division, 10 and 4, and the result reads 10 ÷ 4 = 2.5.](docs/screenshot.jpg)
 
-The optional items in the assignment (exponentiation, square root, percentage and
-a Dockerfile) are not implemented.
+The optional Dockerfile in the assignment is not included.
 
 ## Setup
 
@@ -64,8 +63,18 @@ The [coverage report](docs/coverage-report.md) contains the output of a real run
 
 | Property | Type | Value |
 |---|---|---|
-| `operation` | string | `add`, `subtract`, `multiply` or `divide` |
-| `operands` | number[] | Exactly two numbers, in order |
+| `operation` | string | One of the operations below |
+| `operands` | number[] | The numbers the operation needs, in order |
+
+| `operation` | `operands` | Result |
+|---|---|---|
+| `add` | `[a, b]` | a + b |
+| `subtract` | `[a, b]` | a − b |
+| `multiply` | `[a, b]` | a × b |
+| `divide` | `[a, b]` | a ÷ b |
+| `power` | `[base, exponent]` | base raised to exponent. `0` to the power of `0` is `1` |
+| `sqrt` | `[a]` | Square root of a |
+| `percentage` | `[a, b]` | a% of b, so `[20, 50]` gives `10` |
 
 The request needs `Content-Type: application/json` and a body of at most 1 KB.
 
@@ -87,6 +96,34 @@ The same call in PowerShell:
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/api/v1/calculate -Method Post -ContentType application/json -Body '{"operation":"divide","operands":[10,4]}'
+```
+
+**Square root**, which takes one operand
+
+```sh
+curl -i http://localhost:8080/api/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"operation":"sqrt","operands":[9]}'
+```
+
+`200 OK`
+
+```json
+{"result":3}
+```
+
+**Power without a real result**
+
+```sh
+curl -i http://localhost:8080/api/v1/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"operation":"power","operands":[-8,0.5]}'
+```
+
+`422 Unprocessable Entity`
+
+```json
+{"error":{"code":"UNDEFINED_RESULT","message":"The operation has no real result for these operands."}}
 ```
 
 **Division by zero**
@@ -126,13 +163,15 @@ part of the request caused the error.
 |---|---|---|
 | 400 | `INVALID_JSON` | Malformed or empty body, unknown property, or more than one JSON value |
 | 400 | `INVALID_OPERATION` | Missing or unknown operation |
-| 400 | `INVALID_OPERAND_COUNT` | Not exactly two operands |
+| 400 | `INVALID_OPERAND_COUNT` | Too few or too many operands for the operation |
 | 400 | `INVALID_OPERAND` | An operand is not a number, is `null`, or is out of range |
 | 404 | `NOT_FOUND` | Unknown route |
 | 405 | `METHOD_NOT_ALLOWED` | Any method other than `POST` |
 | 413 | `BODY_TOO_LARGE` | Body larger than 1 KB |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | Content type other than JSON |
 | 422 | `DIVISION_BY_ZERO` | The divisor is zero |
+| 422 | `NEGATIVE_SQUARE_ROOT` | Square root of a negative number |
+| 422 | `UNDEFINED_RESULT` | No real result: zero to a negative power, or a negative base with a fractional exponent |
 | 422 | `RESULT_OUT_OF_RANGE` | The result is too large for a 64-bit float |
 | 500 | `INTERNAL_ERROR` | Unexpected failure |
 
@@ -174,6 +213,8 @@ PROMPTS.md                Prompts used with Claude Code (in Spanish)
 | **Results rounded to 15 digits on screen** | `0.1 + 0.2` shows `0.3`. The API still returns the unrounded value | Error that subtraction amplifies can still be visible |
 | **Math rules only in the backend** | The frontend checks number format, and the API checks everything. Rules such as division by zero cannot drift apart | Division by zero needs a request |
 | **A form instead of a keypad** | Few Tab stops, native controls and a direct match with the API | Less like a physical calculator |
+| **Percentage means "a% of b"** | It is a complete calculation with one clear reading | It does not cover "add 10%" in one step |
+| **Fields follow the operation** | Each operation shows only the fields it needs, with names such as Base and Exponent. The operation comes first, so a screen reader meets the new fields after changing it | The second value is hidden during a square root, and returns afterwards |
 | **Text inputs instead of `type="number"`** | Invalid text stays visible and can be explained, and the mouse wheel cannot change a value | The app does its own validation |
 | **Commas are rejected** | `1,000` means different numbers in different countries. The error explains what to type | Users of decimal commas must use a point |
 | **Standard library, plain CSS** | Two routes and one screen do not justify a web framework or a component library | A larger app might need them |
@@ -189,25 +230,28 @@ Accessibility was a requirement added to the original assignment.
   during a calculation.
 - **Results** are announced through `role="status"` as a full sentence, such as
   "negative 5 plus 3 equals negative 2". Repeating a calculation announces it again.
-- **Field errors**, such as an invalid number or a zero divisor, move focus to the
-  field, which is linked to its message with `aria-describedby`. They do not use
+- **Field errors**, such as an invalid number, a zero divisor or a negative square
+  root, move focus to the field, which is linked to its message with `aria-describedby`. They do not use
   `role="alert"`, which could read the message twice.
-- **General errors**, such as a network failure, use `role="alert"` and leave focus
-  where it is.
+- **General errors**, such as a network failure or an undefined power, use
+  `role="alert"` and leave focus where it is.
 - **Enter inside an invalid field:** focus is already there, so moving it would do
   nothing. The app takes focus away and returns it 50 ms later so the error can be read.
 
 ### What was tested
 
-- **Screen reader:** the app was tested manually with NVDA, successfully:
+- **Screen reader:** the app was tested manually with NVDA, successfully, with
+  the four basic operations:
   - Tab moves through the controls correctly.
   - Enter runs the calculation and NVDA announces the result, for example
     "10 divided by 5 equals 2".
   - Dividing by zero announces the error and moves focus to the second number.
   - With the backend stopped, the general error is announced.
+  - Power, square root and percentage were added later and have not been tested with
+    NVDA yet.
 - **Automated tests:** landmarks, labels, keyboard-only use, focus movement, error
-  descriptions, repeated announcements and double submission. axe reports no
-  violations in the initial, result, field error and general error states.
-- **Real browser with the real API:** a decimal sum, division by zero, overflow and
-  a stopped backend. axe found no violations in those states, including color
-  contrast, and the page does not scroll sideways at 320 px wide.
+  descriptions, fields that change with the operation, repeated announcements and double
+  submission. axe reports no violations in the initial, result, field error and general error states.
+- **Real browser with the real API:** a decimal sum, division by zero, overflow,
+  a stopped backend, and the results and errors of power, square root and
+  percentage. axe found no violations in those states, including color contrast, and the page does not scroll sideways at 320 px wide.
