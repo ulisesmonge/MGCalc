@@ -7,24 +7,54 @@ import "math"
 type Operation string
 
 const (
-	Add      Operation = "add"
-	Subtract Operation = "subtract"
-	Multiply Operation = "multiply"
-	Divide   Operation = "divide"
+	Add        Operation = "add"
+	Subtract   Operation = "subtract"
+	Multiply   Operation = "multiply"
+	Divide     Operation = "divide"
+	Power      Operation = "power"
+	SquareRoot Operation = "sqrt"
+	Percentage Operation = "percentage"
 )
 
 // Valid reports whether op is a supported operation.
 func (op Operation) Valid() bool {
+	return op.OperandCount() > 0
+}
+
+// OperandCount returns how many operands op takes, or 0 if op is not supported.
+func (op Operation) OperandCount() int {
 	switch op {
-	case Add, Subtract, Multiply, Divide:
-		return true
+	case Add, Subtract, Multiply, Divide, Power, Percentage:
+		return 2
+	case SquareRoot:
+		return 1
 	default:
-		return false
+		return 0
 	}
 }
 
-// Calculate applies op to a and b. A nil error guarantees a finite result.
-func Calculate(op Operation, a, b float64) (float64, error) {
+// Calculate applies op to its operands. A nil error guarantees a finite result.
+func Calculate(op Operation, operands ...float64) (float64, error) {
+	if !op.Valid() {
+		return 0, ErrUnknownOperation
+	}
+	if len(operands) != op.OperandCount() {
+		return 0, ErrOperandCount
+	}
+	if op == SquareRoot {
+		return squareRoot(operands[0])
+	}
+	return calculateBinary(op, operands[0], operands[1])
+}
+
+func squareRoot(a float64) (float64, error) {
+	if a < 0 {
+		return 0, ErrNegativeSquareRoot
+	}
+	return finite(math.Sqrt(a))
+}
+
+func calculateBinary(op Operation, a, b float64) (float64, error) {
 	var result float64
 
 	switch op {
@@ -39,10 +69,25 @@ func Calculate(op Operation, a, b float64) (float64, error) {
 			return 0, ErrDivisionByZero
 		}
 		result = a / b
-	default:
-		return 0, ErrUnknownOperation
+	case Power:
+		result = math.Pow(a, b)
+		// Zero to a negative power divides by zero, and a negative base with a
+		// fractional exponent has no real result.
+		if (a == 0 && b < 0) || math.IsNaN(result) {
+			return 0, ErrUndefinedResult
+		}
+	case Percentage:
+		result = a * b / 100
+		if math.IsInf(result, 0) {
+			// The product can overflow even when the percentage itself fits.
+			result = a / 100 * b
+		}
 	}
+	return finite(result)
+}
 
+// finite rejects results that JSON cannot represent.
+func finite(result float64) (float64, error) {
 	if math.IsInf(result, 0) || math.IsNaN(result) {
 		return 0, ErrResultOutOfRange
 	}

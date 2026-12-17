@@ -13,14 +13,11 @@ import (
 	"github.com/ulisesmonge/MGCalc/backend/internal/calculator"
 )
 
-const (
-	maxBodyBytes = 1024
-	operandCount = 2
-)
+const maxBodyBytes = 1024
 
 type calculation struct {
 	operation calculator.Operation
-	operands  [operandCount]float64
+	operands  []float64
 }
 
 type calculateResponse struct {
@@ -38,7 +35,7 @@ func handleCalculate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := calculator.Calculate(calc.operation, calc.operands[0], calc.operands[1])
+	result, err := calculator.Calculate(calc.operation, calc.operands...)
 	if err != nil {
 		writeError(w, fromCalculatorError(err))
 		return
@@ -83,16 +80,18 @@ func parseCalculation(body []byte) (calculation, *apiError) {
 		return calculation{}, errInvalidOperation
 	}
 
+	operandCount := calc.operation.OperandCount()
 	if isMissing(request.Operands) {
-		return calculation{}, errInvalidOperandCount
+		return calculation{}, invalidOperandCount(operandCount)
 	}
 	var operands []json.RawMessage
 	if err := json.Unmarshal(request.Operands, &operands); err != nil {
 		return calculation{}, invalidOperand("operands")
 	}
 	if len(operands) != operandCount {
-		return calculation{}, errInvalidOperandCount
+		return calculation{}, invalidOperandCount(operandCount)
 	}
+	calc.operands = make([]float64, operandCount)
 	for i, operand := range operands {
 		// Unmarshalling null into a float64 succeeds and leaves it at zero.
 		if isMissing(operand) || json.Unmarshal(operand, &calc.operands[i]) != nil {

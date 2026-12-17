@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/ulisesmonge/MGCalc/backend/internal/calculator"
@@ -26,11 +27,7 @@ var (
 	}
 	errInvalidOperation = &apiError{
 		status: http.StatusBadRequest, Code: "INVALID_OPERATION", Field: "operation",
-		Message: "Operation must be one of: add, subtract, multiply, divide.",
-	}
-	errInvalidOperandCount = &apiError{
-		status: http.StatusBadRequest, Code: "INVALID_OPERAND_COUNT", Field: "operands",
-		Message: "Exactly 2 operands are required.",
+		Message: "Operation must be one of: add, subtract, multiply, divide, power, sqrt, percentage.",
 	}
 	errNotFound = &apiError{
 		status: http.StatusNotFound, Code: "NOT_FOUND",
@@ -52,6 +49,14 @@ var (
 		status: http.StatusUnprocessableEntity, Code: "DIVISION_BY_ZERO", Field: "operands[1]",
 		Message: "Cannot divide by zero.",
 	}
+	errNegativeSquareRoot = &apiError{
+		status: http.StatusUnprocessableEntity, Code: "NEGATIVE_SQUARE_ROOT", Field: "operands[0]",
+		Message: "Cannot take the square root of a negative number.",
+	}
+	errUndefinedResult = &apiError{
+		status: http.StatusUnprocessableEntity, Code: "UNDEFINED_RESULT",
+		Message: "The operation has no real result for these operands.",
+	}
 	errResultOutOfRange = &apiError{
 		status: http.StatusUnprocessableEntity, Code: "RESULT_OUT_OF_RANGE",
 		Message: "The result is too large to be represented.",
@@ -61,6 +66,17 @@ var (
 		Message: "An unexpected error occurred.",
 	}
 )
+
+func invalidOperandCount(want int) *apiError {
+	message := fmt.Sprintf("Exactly %d operands are required.", want)
+	if want == 1 {
+		message = "Exactly 1 operand is required."
+	}
+	return &apiError{
+		status: http.StatusBadRequest, Code: "INVALID_OPERAND_COUNT", Field: "operands",
+		Message: message,
+	}
+}
 
 func invalidOperand(field string) *apiError {
 	return &apiError{
@@ -73,6 +89,10 @@ func fromCalculatorError(err error) *apiError {
 	switch {
 	case errors.Is(err, calculator.ErrDivisionByZero):
 		return errDivisionByZero
+	case errors.Is(err, calculator.ErrNegativeSquareRoot):
+		return errNegativeSquareRoot
+	case errors.Is(err, calculator.ErrUndefinedResult):
+		return errUndefinedResult
 	case errors.Is(err, calculator.ErrResultOutOfRange):
 		return errResultOutOfRange
 	case errors.Is(err, calculator.ErrUnknownOperation):

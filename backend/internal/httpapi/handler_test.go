@@ -72,6 +72,10 @@ func TestCalculateEndpoint(t *testing.T) {
 		{"subtract", `{"operation":"subtract","operands":[5,3]}`, `{"result":2}`},
 		{"multiply", `{"operation":"multiply","operands":[5,3]}`, `{"result":15}`},
 		{"divide", `{"operation":"divide","operands":[10,4]}`, `{"result":2.5}`},
+		{"power", `{"operation":"power","operands":[2,10]}`, `{"result":1024}`},
+		{"zero to the power of zero", `{"operation":"power","operands":[0,0]}`, `{"result":1}`},
+		{"sqrt", `{"operation":"sqrt","operands":[9]}`, `{"result":3}`},
+		{"percentage", `{"operation":"percentage","operands":[20,50]}`, `{"result":10}`},
 		{"negative decimals", `{"operation":"add","operands":[-1.5,-2]}`, `{"result":-3.5}`},
 		{"exponent notation", `{"operation":"add","operands":[1e3,1]}`, `{"result":1001}`},
 		{"negative zero", `{"operation":"multiply","operands":[0,-5]}`, `{"result":0}`},
@@ -104,13 +108,16 @@ func TestCalculateEndpointRejectsInvalidRequests(t *testing.T) {
 		{"numeric operation", `{"operation":1,"operands":[5,3]}`, 400, "INVALID_OPERATION", "operation"},
 		{"unknown operation", `{"operation":"modulo","operands":[5,3]}`, 400, "INVALID_OPERATION", "operation"},
 		{"uppercase operation", `{"operation":"ADD","operands":[5,3]}`, 400, "INVALID_OPERATION", "operation"},
-		{"operation not implemented yet", `{"operation":"power","operands":[5,3]}`, 400, "INVALID_OPERATION", "operation"},
 
 		{"missing operands", `{"operation":"add"}`, 400, "INVALID_OPERAND_COUNT", "operands"},
 		{"null operands", `{"operation":"add","operands":null}`, 400, "INVALID_OPERAND_COUNT", "operands"},
 		{"no operands", `{"operation":"add","operands":[]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
 		{"one operand", `{"operation":"add","operands":[5]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
 		{"three operands", `{"operation":"add","operands":[5,3,1]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
+
+		{"sqrt without operands", `{"operation":"sqrt","operands":[]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
+		{"sqrt with two operands", `{"operation":"sqrt","operands":[9,4]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
+		{"power with one operand", `{"operation":"power","operands":[2]}`, 400, "INVALID_OPERAND_COUNT", "operands"},
 
 		{"operands not an array", `{"operation":"add","operands":5}`, 400, "INVALID_OPERAND", "operands"},
 		{"text in first operand", `{"operation":"add","operands":["5",3]}`, 400, "INVALID_OPERAND", "operands[0]"},
@@ -122,6 +129,11 @@ func TestCalculateEndpointRejectsInvalidRequests(t *testing.T) {
 
 		{"division by zero", `{"operation":"divide","operands":[5,0]}`, 422, "DIVISION_BY_ZERO", "operands[1]"},
 		{"zero divided by zero", `{"operation":"divide","operands":[0,0]}`, 422, "DIVISION_BY_ZERO", "operands[1]"},
+		{"negative square root", `{"operation":"sqrt","operands":[-1]}`, 422, "NEGATIVE_SQUARE_ROOT", "operands[0]"},
+		{"zero to a negative power", `{"operation":"power","operands":[0,-1]}`, 422, "UNDEFINED_RESULT", ""},
+		{"negative base, fractional exponent", `{"operation":"power","operands":[-8,0.5]}`, 422, "UNDEFINED_RESULT", ""},
+		{"power overflow", `{"operation":"power","operands":[10,309]}`, 422, "RESULT_OUT_OF_RANGE", ""},
+		{"percentage overflow", `{"operation":"percentage","operands":[1e308,1e308]}`, 422, "RESULT_OUT_OF_RANGE", ""},
 		{"overflow", `{"operation":"multiply","operands":[1e308,10]}`, 422, "RESULT_OUT_OF_RANGE", ""},
 	}
 
@@ -129,6 +141,22 @@ func TestCalculateEndpointRejectsInvalidRequests(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			response := send(http.MethodPost, calculatePath, "application/json", tt.body)
 			assertError(t, response, tt.status, tt.code, tt.field)
+		})
+	}
+}
+
+func TestOperandCountMessageMatchesTheOperation(t *testing.T) {
+	tests := []struct{ operation, want string }{
+		{"sqrt", "Exactly 1 operand is required."},
+		{"power", "Exactly 2 operands are required."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.operation, func(t *testing.T) {
+			body := `{"operation":"` + tt.operation + `","operands":[]}`
+			response := send(http.MethodPost, calculatePath, "application/json", body)
+			if !strings.Contains(response.Body.String(), tt.want) {
+				t.Errorf("body = %s, want message %q", response.Body, tt.want)
+			}
 		})
 	}
 }
