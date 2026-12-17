@@ -5,7 +5,6 @@ import { NumberField } from './NumberField'
 import { OPERATIONS } from './operations'
 import { useCalculator } from './useCalculator'
 
-const FIELD_LABELS = ['First number', 'Second number']
 const REFOCUS_DELAY_MS = 50
 
 export function Calculator() {
@@ -55,9 +54,9 @@ export function Calculator() {
         </div>
 
         <div className="operands">
-          {FIELD_LABELS.map((label, index) => (
+          {OPERATIONS[calculator.operation].fields.map((label, index) => (
             <NumberField
-              key={label}
+              key={index}
               label={label}
               value={calculator.inputs[index] ?? ''}
               error={calculator.fieldErrors[index]}

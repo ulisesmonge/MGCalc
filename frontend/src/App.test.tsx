@@ -85,6 +85,126 @@ describe('calculating', () => {
   })
 })
 
+describe('operations with their own fields', () => {
+  const fieldNames = () =>
+    screen.getAllByRole('textbox').map((field) => field.closest('.field')?.querySelector('label')?.textContent)
+
+  it.each([
+    ['power', ['Base', 'Exponent']],
+    ['sqrt', ['Number']],
+    ['percentage', ['Percentage', 'Of number']],
+    ['divide', ['First number', 'Second number']],
+  ])('labels the fields of %s and keeps focus on the operation', async (name, labels) => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.tab()
+    await user.selectOptions(operation(), name)
+
+    expect(fieldNames()).toEqual(labels)
+    for (const label of labels) {
+      expect(screen.getByRole('textbox', { name: label })).toBeInTheDocument()
+    }
+    expect(operation()).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('textbox', { name: labels[0] })).toHaveFocus()
+  })
+
+  it.each([
+    ['power', [2, 10], 1024, '2 ^ 10 = 1024', '2 to the power of 10 equals 1024'],
+    ['power', [-2, 2], 4, '(-2) ^ 2 = 4', 'negative 2 to the power of 2 equals 4'],
+    ['sqrt', [9], 3, '√9 = 3', 'square root of 9 equals 3'],
+    ['percentage', [20, 50], 10, '20% of 50 = 10', '20 percent of 50 equals 10'],
+  ])('calculates %s of %j', async (name, operands, result, visual, spoken) => {
+    respondWith({ result })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.selectOptions(operation(), name)
+    for (const [index, field] of screen.getAllByRole('textbox').entries()) {
+      await user.type(field, String(operands[index]))
+    }
+    await user.click(calculateButton())
+
+    expect(await within(status()).findByText(visual)).toHaveAttribute('aria-hidden', 'true')
+    expect(within(status()).getByText(spoken)).toBeInTheDocument()
+    expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toEqual({
+      operation: name,
+      operands,
+    })
+  })
+
+  it('ignores the hidden value in a square root and restores it afterwards', async () => {
+    respondWith({ result: 3 })
+    const user = await fill('9', 'abc')
+    await user.click(calculateButton())
+    expect(secondNumber()).toBeInvalid()
+
+    await user.selectOptions(operation(), 'sqrt')
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+    expect(screen.queryByText(/valid number/)).not.toBeInTheDocument()
+    await user.click(calculateButton())
+    expect(await within(status()).findByText('√9 = 3')).toBeInTheDocument()
+
+    await user.selectOptions(operation(), 'add')
+    expect(firstNumber()).toHaveValue('9')
+    expect(secondNumber()).toHaveValue('abc')
+    expect(secondNumber()).toBeValid()
+  })
+
+  it('moves focus to the number when its square root is negative', async () => {
+    respondWith({ error: { code: 'NEGATIVE_SQUARE_ROOT', field: 'operands[0]' } }, 422)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.selectOptions(operation(), 'sqrt')
+    const number = screen.getByRole('textbox', { name: 'Number' })
+    await user.type(number, '-1')
+    await user.click(calculateButton())
+
+    await waitFor(() => expect(number).toHaveFocus())
+    expect(number).toHaveAccessibleDescription(/square root of a negative number/)
+    expect(alert()).toBeEmptyDOMElement()
+  })
+
+  it('announces an undefined power as a general error', async () => {
+    respondWith({ error: { code: 'UNDEFINED_RESULT' } }, 422)
+    const user = await fill('0', '-1')
+    await user.selectOptions(operation(), 'power')
+    await user.click(calculateButton())
+
+    expect(await within(alert()).findByText(/no real result/)).toBeInTheDocument()
+    expect(calculateButton()).toHaveFocus()
+  })
+
+  it('discards an answer that arrives after the operation changed', async () => {
+    const respond = respondLater()
+    const user = await fill('5', '0')
+    await user.selectOptions(operation(), 'divide')
+    await user.click(calculateButton())
+    await user.selectOptions(operation(), 'sqrt')
+    expect(calculateButton()).toHaveAttribute('aria-disabled', 'false')
+
+    respondWith({ result: 2.2360679775 })
+    await user.click(calculateButton())
+    await within(status()).findByText('√5 = 2.2360679775')
+    respond(divisionByZero, 422)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(screen.getByRole('textbox', { name: 'Number' })).toBeValid()
+    expect(within(status()).getByText('√5 = 2.2360679775')).toBeInTheDocument()
+    expect(alert()).toBeEmptyDOMElement()
+    expect(calculateButton()).toHaveFocus()
+  })
+
+  it('has no axe violations with a single field', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.selectOptions(operation(), 'sqrt')
+    const { violations } = await axe.run(document.body, {
+      rules: { 'color-contrast': { enabled: false } },
+    })
+    expect(violations).toEqual([])
+  })
+})
+
 describe('field errors', () => {
   it('describes every invalid field, focuses the first and sends nothing', async () => {
     const user = await fill('abc', '')

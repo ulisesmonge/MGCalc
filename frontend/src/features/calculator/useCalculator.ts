@@ -12,6 +12,9 @@ type FieldErrors = (string | undefined)[]
 
 const ERROR_MESSAGES: Record<string, string> = {
   DIVISION_BY_ZERO: 'Cannot divide by zero. Enter a different number.',
+  NEGATIVE_SQUARE_ROOT:
+    'Cannot take the square root of a negative number. Enter zero or a positive number.',
+  UNDEFINED_RESULT: 'This calculation has no real result. Try different numbers.',
   INVALID_OPERAND: 'Enter a valid number.',
   RESULT_OUT_OF_RANGE: 'The result is too large to show. Try different numbers.',
   NETWORK_ERROR: 'Cannot reach the calculator service. Check your connection and try again.',
@@ -28,10 +31,22 @@ export function useCalculator() {
   // A new object per failure, so repeating the same error moves focus again.
   const [focusRequest, setFocusRequest] = useState<{ index: number } | null>(null)
   const isSubmitting = useRef(false)
+  const latestRequest = useRef(0)
+
+  // Both values are kept, so the second returns after visiting the square root.
+  const activeInputs = inputs.slice(0, OPERATIONS[operation].fields.length)
 
   function changeOperation(next: Operation) {
     setOperation(next)
     setFieldErrors([])
+    // A pending answer could blame a field that is no longer on the page.
+    latestRequest.current++
+    finishSubmitting()
+  }
+
+  function finishSubmitting() {
+    isSubmitting.current = false
+    setIsLoading(false)
   }
 
   function changeInput(index: number, value: string) {
@@ -46,8 +61,8 @@ export function useCalculator() {
 
   function showError({ code, operandIndex }: CalculationError) {
     const message = ERROR_MESSAGES[code] ?? DEFAULT_ERROR_MESSAGE
-    if (operandIndex !== undefined && operandIndex < inputs.length) {
-      showFieldErrors(inputs.map((_, i) => (i === operandIndex ? message : undefined)))
+    if (operandIndex !== undefined && operandIndex < activeInputs.length) {
+      showFieldErrors(activeInputs.map((_, i) => (i === operandIndex ? message : undefined)))
     } else {
       setOutcome({ kind: 'error', message })
     }
@@ -60,7 +75,7 @@ export function useCalculator() {
     setOutcome(null)
     setFieldErrors([])
 
-    const parsed = inputs.map(parseNumber)
+    const parsed = activeInputs.map(parseNumber)
     if (parsed.some((number) => !number.ok)) {
       showFieldErrors(parsed.map((number) => (number.ok ? undefined : number.message)))
       return
@@ -69,12 +84,13 @@ export function useCalculator() {
 
     isSubmitting.current = true
     setIsLoading(true)
+    const request = ++latestRequest.current
     const response = await calculate(operation, operands)
-    isSubmitting.current = false
-    setIsLoading(false)
+    if (request !== latestRequest.current) return
+    finishSubmitting()
 
     if (response.ok) {
-      setOutcome(describeResult(operation, inputs, response.result))
+      setOutcome(describeResult(operation, activeInputs, response.result))
     } else {
       showError(response.error)
     }
@@ -82,7 +98,7 @@ export function useCalculator() {
 
   return {
     operation,
-    inputs,
+    inputs: activeInputs,
     fieldErrors,
     outcome,
     isLoading,
@@ -94,12 +110,12 @@ export function useCalculator() {
 }
 
 function describeResult(operation: Operation, inputs: string[], result: number): Outcome {
-  const { symbol, spoken } = OPERATIONS[operation]
+  const { write, speak } = OPERATIONS[operation]
   const numbers = inputs.map((input) => input.trim())
   const formatted = formatNumber(result)
   return {
     kind: 'result',
-    visual: `${numbers.join(` ${symbol} `)} = ${formatted}`,
-    spoken: `${numbers.map(speakNumber).join(` ${spoken} `)} equals ${speakNumber(formatted)}`,
+    visual: `${write(...numbers)} = ${formatted}`,
+    spoken: `${speak(...numbers.map(speakNumber))} equals ${speakNumber(formatted)}`,
   }
 }

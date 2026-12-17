@@ -1,4 +1,11 @@
-export type Operation = 'add' | 'subtract' | 'multiply' | 'divide'
+export type Operation =
+  | 'add'
+  | 'subtract'
+  | 'multiply'
+  | 'divide'
+  | 'power'
+  | 'sqrt'
+  | 'percentage'
 
 export interface CalculationError {
   /** A code from the API, or NETWORK_ERROR, TIMEOUT or INVALID_RESPONSE. */
