@@ -49,3 +49,15 @@ Sí, el frontend
 - **Resultado:** la operación se muestra con los números tal como se escribieron. Solo se redondea el resultado.
 - **Errores del cliente:** `NETWORK_ERROR`, `TIMEOUT` (10 s) e `INVALID_RESPONSE` se muestran como errores generales.
 - **Pruebas de accesibilidad:** usan `axe-core` directamente. El contraste se revisó en un navegador real, porque jsdom no puede medirlo.
+
+## 5. README y reporte de cobertura
+
+```text
+Ahora vamos con el readme y el reporte de cobertura, son los 2 obligatorios restantes. Readme en inglés con instalación, como correr frontend, backend, ejemplos de llamadas a la api, decisiones de diseño con sus razones. Incluye que fue probado con NVDA de forma exitosa y lo testeado. El reporte va en docs/coverage-report.md con las salidas reales de go test -cover y de las pruebas del frontend. No inventes porcentajes, usa la salida real.
+```
+
+## 6. Detalle de las pruebas con NVDA
+
+```text
+Ya cerré esa terminal. Para el readme. NVDA se mueve correctamente con tab por los controles. Enter ejecuta el cálculo y lo anuncia correctamente, ej. 10 divided by 5 equals 2. En el caso de dividir entre 0 anuncia que no se puede y mueve el foco al segundo cuadro de manera correcta, y el error general también se anuncia con el backend apagado.
+```
