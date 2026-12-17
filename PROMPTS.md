@@ -86,3 +86,15 @@ Después corre todo otra vez, actualiza el reporte con los números nuevos, haz 
 ```text
 Muy bien. Junto a la tabla pon la versión de Go y el el comando exacto con el que se generó. La ruta personal puedes dejarla ahí.
 ```
+
+## 9. Captura de la app
+
+```text
+OK, commitea y push. Luego toma una captura de un cálculo hecho en la app y agrégala al readme.
+```
+
+## 10. Subida de la captura
+
+```text
+Sí, súbela
+```

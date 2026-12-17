@@ -4,6 +4,8 @@ A full-stack calculator: a React and TypeScript frontend that uses a Go REST API
 to add, subtract, multiply and divide. It is designed to work with a keyboard and
 a screen reader.
 
+![The calculator after dividing 10 by 4. The form shows Division, 10 and 4, and the result reads 10 ÷ 4 = 2.5.](docs/screenshot.jpg)
+
 The optional items in the assignment (exponentiation, square root, percentage and
 a Dockerfile) are not implemented.
 
@@ -154,7 +156,9 @@ backend/
 frontend/
   src/api/                API client
   src/features/calculator/  Form, validation, formatting and announcements
-docs/coverage-report.md   Test and coverage output
+docs/
+  coverage-report.md      Test and coverage output
+  screenshot.jpg          Image used in this file
 PROMPTS.md                Prompts used with Claude Code (in Spanish)
 ```
 
